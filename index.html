@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- ============================================================================
+     СКРИНШОТЫ: 0 шт. — изображения на странице не используются (по брифу).
+     Папка images/ рядом с index.html не требуется; файлы shot-sport-*.png
+     загружать не нужно. Если позже понадобятся скриншоты: добавьте в карточку
+     shots:[{file:"shot-sport-1.png",cap:"Подпись"}] и положите PNG в images/ —
+     до загрузки движок покажет заглушку с именем файла.
+============================================================================ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Страница МО математики, информатики, физики и труда каталога «Точка ИИ»: готовые сайты, курсы, тренажёры и уроки со скриншотами, промты и сервисы, подготовка к ЕГЭ и ОГЭ.">
+<title>МО математики, информатики, физики и труда · Точка ИИ</title>
+
+<style>
+/* ============================================================================
+   ШАБЛОН СТРАНИЦЫ СФЕРЫ КАТАЛОГА «ТОЧКА ИИ»
+   Меняйте под своё МО только данные в <script>: MO, TABS, CONTENT, CONS.
+   CSS и функции-движок не переписывайте.
+   MO: id, title, full, sub[2], head, icon(ключ ICONS), color, colorDark, chips.
+   TABS: id, emo, label, c(ключ PAL). CONTENT: intro + cards по id вкладки.
+   Карточка: icon, title, desc, steps[], terms[][], links[{label,url,same}],
+   prompt, shots[{file,cap}]. Скриншоты — PNG в папке images/ рядом с index.html;
+   отсутствующий файл показывает заглушку с именем.
+============================================================================ */
+
+/* BASE */
+:root{
+  --bg:#f2f2f2; --m2:#e6e6e6; --charcoal:#2f2d2c;
+  --surface:#ffffff; --surface-2:#fafafa;
+  --text:#1d1d1f; --muted:#6f6f6f;
+  --line:rgba(0,0,0,.10);
+  --accent:#0071e3; --hero-acc:#4da3ff;
+  --radius:24px; --shadow:0 12px 34px rgba(0,0,0,.10);
+  --nav-h:64px; --pad:clamp(20px,4vw,48px); --wrap:1320px; --zoom:1;
+  --sb-track:#e6e6e6; --sb-thumb:#c7c7cc; --sb-hover:#a1a1a6;
+}
+@media (min-width:1800px){:root{--zoom:1.25}}
+@media (min-width:2300px){:root{--zoom:1.5}}
+[data-theme="dark"]{
+  --bg:#161616; --m2:#1d1d1d; --charcoal:#232120;
+  --surface:#222222; --surface-2:#2a2a2a; --text:#f2f2f2; --muted:#9c9c9c;
+  --line:rgba(255,255,255,.12); --accent:#2997ff; --hero-acc:#2997ff;
+  --shadow:0 14px 40px rgba(0,0,0,.5);
+  --sb-track:#1d1d1d; --sb-thumb:#3a3a3c; --sb-hover:#545456;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{zoom:var(--zoom);scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--sb-track)}
+::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:8px;border:2px solid var(--sb-track)}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover)}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body.lb-open{overflow:hidden}
+img{max-width:100%;display:block}
+figure{margin:0}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.1;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+.j{text-align:justify;hyphens:auto}
+.panel,.mcard,.cons{--acc:var(--acc-l,#0071e3)}
+[data-theme="dark"] .panel,[data-theme="dark"] .mcard,[data-theme="dark"] .cons{--acc:var(--acc-d,#2997ff)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;
+  border-radius:980px;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);
+  background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);
+  font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;transition:background .18s,transform .18s}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:hover{background:color-mix(in srgb,var(--acc) 20%,transparent);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.ghost:hover{color:var(--acc);border-color:var(--acc);background:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:980px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.22);font-size:14px;color:rgba(255,255,255,.88);font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:50;height:var(--nav-h);
+  background:color-mix(in srgb,var(--charcoal) 88%,transparent);
+  backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-in{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad);height:var(--nav-h);display:flex;align-items:center;gap:14px}
+.back{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.85);text-decoration:none;
+  font-size:15px;font-weight:600;padding:10px 14px;border-radius:980px;min-height:44px;transition:all .18s}
+.back:hover{color:#fff;background:rgba(255,255,255,.1)}
+.back svg{width:16px;height:16px;flex:none}
+.nav-title{margin-left:auto;font-size:15px;font-weight:700;color:rgba(255,255,255,.9);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;
+  display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .18s}
+.nav .icon-btn:hover{transform:scale(1.06)}
+.nav .icon-btn svg{width:19px;height:19px}
+@media (max-width:620px){
+  .nav-title{display:none}
+  .nav .icon-btn{margin-left:auto}
+}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:var(--charcoal);color:#fff;
+  padding:clamp(36px,6vw,72px) 0 clamp(32px,5vw,56px)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 78% 20%,rgba(255,255,255,.06),transparent 60%)}
+.hero .wrap{position:relative;z-index:1}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:center}
+.kicker{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hero-acc);margin-bottom:12px}
+.hero-name{border-left:2px solid var(--hero-acc);padding-left:clamp(16px,2vw,26px)}
+.hero h1{font-size:clamp(30px,5vw,64px);font-weight:600;color:#fff;letter-spacing:-.03em;max-width:900px}
+.hero-sub{margin-top:10px;font-size:clamp(15px,1.6vw,20px);color:rgba(255,255,255,.66);letter-spacing:.02em;line-height:1.5}
+.hero-sub span{display:block}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero-ico{justify-self:end;width:clamp(110px,16vw,210px);aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;padding:clamp(16px,2.6vw,32px);color:var(--hero-acc);
+  background:color-mix(in srgb,var(--hero-acc) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--hero-acc) 32%,transparent)}
+.hero-ico svg{width:100%;height:auto;display:block}
+@media (max-width:700px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-ico{display:none}
+}
+
+/* TABS */
+.tabs-bar{position:sticky;top:var(--nav-h);z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:6px;
+  max-width:var(--wrap);margin:0 auto;padding:10px var(--pad)}
+.tab-btn{--tab:var(--acc-l);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;
+  min-height:64px;cursor:pointer;transition:all .18s}
+[data-theme="dark"] .tab-btn{--tab:var(--acc-d)}
+.tab-btn .ti{font-size:19px;line-height:1}
+.tab-btn:hover{color:var(--tab);border-color:var(--tab)}
+.tab-btn.on{background:color-mix(in srgb,var(--tab) 12%,transparent);border-color:var(--tab);
+  color:var(--tab);box-shadow:inset 0 -3px 0 var(--tab)}
+@media (max-width:700px){
+  .tabs{grid-template-columns:repeat(3,1fr);gap:5px;padding:8px var(--pad)}
+  .tab-btn{min-height:56px;font-size:11.5px;padding:8px 4px}
+  .tab-btn .ti{font-size:17px}
+}
+@media (max-width:380px){.tabs{grid-template-columns:repeat(2,1fr)}}
+
+/* PANELS */
+.panel{display:none;padding:clamp(20px,3vw,36px) 0 clamp(44px,6vw,84px);scroll-margin-top:150px}
+.panel.on{display:block}
+.panel-intro{color:var(--muted);font-size:clamp(16px,1.5vw,20px);line-height:1.65;
+  text-align:justify;hyphens:auto;
+  margin:0 0 clamp(20px,3vw,32px);padding:18px 22px;border-left:4px solid var(--acc);
+  background:color-mix(in srgb,var(--acc) 6%,var(--surface));border-radius:0 14px 14px 0}
+.mgrid{display:grid;gap:16px;grid-template-columns:1fr}
+.mcard{padding:clamp(20px,2.4vw,30px);display:flex;flex-direction:column;gap:14px;border-top:4px solid var(--acc)}
+.m-head{display:flex;align-items:center;gap:14px}
+.m-head .mi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.m-head .mi svg{width:24px;height:24px}
+.m-head h3{font-size:20px}
+.mcard>p{color:var(--muted);font-size:15.5px}
+.m-links{display:flex;flex-wrap:wrap;gap:8px}
+.m-link{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:980px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--text);font-size:14px;font-weight:600;text-decoration:none;transition:all .18s;min-height:40px}
+.m-link:hover{border-color:var(--acc);color:var(--acc)}
+.m-link svg{width:14px;height:14px;flex:none}
+
+/* SHOTS */
+.shots{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:700px){.shots.shots-2{grid-template-columns:1fr 1fr}}
+.shot{display:grid;gap:8px}
+.shot-frame{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;padding:0;
+  border-radius:14px;border:1px solid var(--line);background:var(--surface-2);cursor:zoom-in}
+.shot-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;
+  opacity:0;transition:opacity .5s,transform .5s}
+.shot-frame.is-loaded img{opacity:1}
+.shot-frame:hover img{transform:scale(1.03)}
+.shot-frame.is-missing img{display:none}
+.shot-ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  color:var(--muted);background:var(--surface-2);text-align:center;padding:12px}
+.shot-frame.is-missing .shot-ph{display:flex}
+.shot-ph svg{width:26px;height:26px;opacity:.6}
+.ph-file{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;opacity:.85;word-break:break-all}
+.shot-zoom{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
+.shot-zoom svg{width:16px;height:16px}
+.shot-frame:hover .shot-zoom,.shot-frame:focus-visible .shot-zoom{opacity:1}
+.shot figcaption{font-size:13px;color:var(--muted);text-align:center}
+
+/* STEPS / GLOSS */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
+.steps li{display:flex;align-items:center;gap:14px;counter-increment:st;color:var(--muted);font-size:14.5px;line-height:1.55}
+.steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:9px;
+  background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;font-size:13px;display:grid;place-items:center}
+.gloss{margin:0;display:grid;gap:10px}
+.gloss div{padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.gloss dt{font-weight:700;font-size:14.5px}
+.gloss dd{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+
+/* PROMPT ACCORDION */
+.p-acc{border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.p-acc-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;
+  font:inherit;font-size:14px;font-weight:700;color:var(--acc);background:none;border:0;cursor:pointer;padding:0 2px}
+.p-acc-btn svg{width:18px;height:18px;transition:transform .25s;flex:none}
+.p-acc.open .p-acc-btn svg{transform:rotate(180deg)}
+.p-acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.p-acc.open .p-acc-body{max-height:1800px}
+.p-pre{margin:10px 0;padding:16px 18px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+  font-family:inherit;font-size:15px;line-height:1.65;white-space:pre-wrap;color:var(--text)}
+.p-actions{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+
+/* CONS */
+.cons{padding:clamp(20px,2.4vw,30px);margin:0 0 20px;display:grid;gap:16px;border-top:4px solid var(--acc)}
+.cons-title{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.cons-title .ci2{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.cons-title .ci2 svg{width:22px;height:22px}
+.cons-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:700px){.cons-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1060px){.cons-grid{grid-template-columns:repeat(3,1fr)}}
+.field{display:grid;gap:6px}
+.field-wide{grid-column:1/-1}
+.field>label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field-wide>label{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600}
+.field input,.field select{font:inherit;font-size:15px;color:var(--text);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:46px;width:100%}
+.field input:focus,.field select:focus{outline:3px solid var(--accent);outline-offset:2px}
+.cons-checks{display:flex;flex-wrap:wrap;gap:6px}
+.cons-checks .chk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;
+  min-height:32px;line-height:1.2;text-transform:none;letter-spacing:0}
+.cons-checks .chk input{width:14px;height:14px;accent-color:var(--acc);margin:0;cursor:pointer;outline:none;flex:none}
+.cons-checks .chk input:focus,.cons-checks .chk input:focus-visible{outline:none;box-shadow:none}
+.cons-checks .chk:has(input:checked){border-color:color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--acc)}
+.cons-out{margin:0;padding:16px 18px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+  font-family:inherit;font-size:15px;line-height:1.65;white-space:pre-wrap;color:var(--text)}
+.cons-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* FOOTER */
+.footer{background:var(--charcoal);color:#fff;padding:clamp(40px,5vw,64px) 0}
+.footer-in{display:grid;gap:16px;justify-items:center;text-align:center}
+.f-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:980px;
+  border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);text-decoration:none;font-size:14px;font-weight:600;min-height:42px}
+.f-link:hover{color:#fff;border-color:#fff}
+.f-link svg{width:15px;height:15px;flex:none}
+.f-copy{color:rgba(255,255,255,.55);font-size:14px;line-height:1.6}
+.f-copy span{display:inline}
+@media (max-width:700px){
+  .f-copy span{display:block}
+  .f-copy .f-sep{display:none}
+}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:16px;overscroll-behavior:contain}
+.lb[hidden]{display:none}
+.lb-back{position:absolute;inset:0;background:rgba(10,10,12,.86)}
+.lb-card{position:relative;z-index:1;margin:0;width:100%;max-width:1200px;
+  display:flex;flex-direction:column;align-items:center;gap:10px}
+.lb-frame{display:grid;place-items:center;max-width:100%;min-width:min(280px,100%);min-height:150px;
+  border-radius:14px;overflow:hidden;background:#141416;border:1px solid rgba(255,255,255,.15)}
+.lb-frame img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(70vh/var(--zoom))}
+.lb-frame .shot-ph{position:relative;display:flex;background:transparent;color:#bbb;
+  width:min(420px,calc(78vw/var(--zoom)));min-height:200px}
+.lb-cap{color:#eee;font-size:14px;text-align:center;max-width:100%}
+.lb-nav{display:flex;align-items:center;justify-content:center;gap:10px}
+.lb-nav .icon-btn{width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);
+  color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb-nav .icon-btn svg{width:18px;height:18px}
+.lb-count{color:#bbb;font-size:13px;min-width:52px;text-align:center}
+@media (max-width:700px){
+  .lb{padding:12px}
+  .lb-frame img{max-height:calc(62vh/var(--zoom))}
+}
+
+/* TOAST */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:300;
+  padding:12px 22px;border-radius:980px;background:var(--charcoal);color:#fff;border:1px solid rgba(255,255,255,.18);
+  font-size:15px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw/var(--zoom) - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+const BACK_URL="https://mmmaslikov.github.io/point-ai";
+const QWEN_URL="https://chat.qwen.ai/";
+const IMG="images/";
+
+/* ===== ЛИЦО СФЕРЫ (MO): единственный объект, который меняется под своё МО ===== */
+const MO={
+  id:"sport",
+  title:"Физическое воспитание и спорт",
+  full:"Отдел физического воспитания и спорта",
+  sub:["Отдел физического воспитания и спорта ЧОУ «Точка будущего»","Страница каталога «Точка ИИ»"],
+  head:"Максимова Валентина",
+  icon:"target",
+  color:"#ff453a",
+  colorDark:"#ff453a",
+  chips:"Сценарии, мониторинг, события"
+};
+
+/* ===== Палитра вкладок (PAL) и сами вкладки (TABS): c = ключ PAL ===== */
+const PAL={
+  green:{l:"#248a3d",d:"#30d158"}, purple:{l:"#8944ab",d:"#bf5af2"},
+  blue:{l:"#0071e3",d:"#2997ff"},  orange:{l:"#c93400",d:"#ff9f0a"},
+  pink:{l:"#d30f45",d:"#ff375f"},  teal:{l:"#0071a4",d:"#64d2ff"}
+};
+const accVars=k=>{const p=PAL[k]||PAL.blue;return `--acc-l:${p.l};--acc-d:${p.d}`;};
+const TABS=[
+  {id:"start",emo:"🚦",label:"С чего начать",c:"green"},
+  {id:"prompts",emo:"🎯",label:"Промты и сервисы",c:"purple"},
+  {id:"events",emo:"🎉",label:"События и сценарии",c:"pink"},
+  {id:"monitor",emo:"📊",label:"Мониторинг и планы",c:"blue"}
+];
+
+/* ===== Конструктор промтов (CONS): списки под отдел физвоспитания и спорта ===== */
+const CONS={
+  subjects:["Физическая культура (ОФП)","Лёгкая атлетика","Плавание","Лыжная подготовка","Футбол","Баскетбол","Волейбол","Гандбол","Гимнастика","Аэробика и фитнес","Настольный теннис","Бадминтон","Единоборства (самбо, дзюдо)","Шахматы","Подвижные игры и эстафеты","Подготовка к ГТО","Спортивное мероприятие","Мониторинг физподготовленности"],
+  levels:["1 класс","2 класс","3 класс","4 класс","5 класс","6 класс","7 класс","8 класс","9 класс","10 класс","11 класс","разновозрастная группа","основная медгруппа","подготовительная медгруппа","специальная медгруппа (ЛФК)"],
+  formats:["план тренировки","сценарий соревнований","сценарий спортивного праздника","афиша и текст для стенда","поздравление для сайта","аналитический отчёт по нормативам","протокол планёрки"],
+  outputs:["план урока","презентация","печатный рабочий лист (А4)","комплект карточек заданий","интерактивная веб-страница"],
+  includes:["тайминг и структура занятия","техника безопасности и разминка","критерии оценивания и судейства","инвентарь и оборудование","схема ротации групп","запасной вариант (погода, занятый зал)"]
+};
+const OUTPUT_REQ={
+  "интерактивная веб-страница":"- реализуй одним HTML-файлом без внешних библиотек: адаптивность от 320px, крупные кнопки, автопроверка и экран результатов;\n",
+  "презентация":"- структурируй в 8–12 слайдов: для каждого слайда заголовок, 3–5 тезисов и идея иллюстрации; текст должен читаться с задней парты;\n",
+  "печатный рабочий лист (А4)":"- оформи для печати: шапка с полем для фамилии, задания по возрастанию сложности, место для ответа, ответы для учителя отдельной страницей;\n",
+  "комплект карточек заданий":"- пронумеруй карточки и отметь уровень каждой; на каждой карточке задание, ответ и критерий оценивания; добавь варианты использования на уроке;\n",
+  "план урока":"- распиши этапы с таймингом, деятельность учителя и учеников, формы контроля и дифференцированное домашнее задание на трёх уровнях;\n"
+};
+
+/* ===== Наполнение вкладок (CONTENT): intro + cards по id вкладки ===== */
+const CONTENT={
+  start:{intro:"Эта вкладка — мягкий вход в тему для тех, кто впервые открывает нейросеть. Отдел физического воспитания и спорта отвечает за тренировки и секции, соревнования и спортивные праздники, мониторинг физподготовленности — и в каждой из этих задач ИИ экономит часы. Здесь простыми словами объясняется, что такое чат-бот, как с ним разговаривать и какие правила безопасности важно соблюдать.",
+    cards:[
+      {icon:"bot",title:"Что такое чат-бот и как с ним разговаривать",
+        desc:"Чат-бот — собеседник, который понимает обычный русский язык. Никакого программирования: вы пишете просьбу, он выполняет.",
+        steps:["Откройте любой сервис из каталога на главной «Точки ИИ» — например, Qwen.",
+          "Зарегистрируйтесь по рабочей почте: это как регистрация на любом сайте.",
+          "Напишите просьбу своими словами: «Составь разминку на 10 минут для 5 класса перед эстафетами».",
+          "Не то? Напишите «сделай проще» или «добавь вариант для подготовительной медгруппы» — бот переделает.",
+          "Понравившийся ответ скопируйте себе в документ."]},
+      {icon:"book",title:"Мини-словарь: пять слов, которые вам встретятся",
+        desc:"Все остальные «страшные» термины — производные от этих пяти.",
+        terms:[["Нейросеть (ИИ)","Программа, обученная на миллионах текстов: отвечает, составляет, объясняет."],
+          ["Чат-бот","Нейросеть в виде диалога: вы пишете — она отвечает и переделывает."],
+          ["Промт","Ваша просьба к боту. Качество ответа зависит от точности просьбы."],
+          ["Генерация","Создание ботом текста, изображения или кода по запросу."],
+          ["Сервис","Сайт, где живёт нейросеть. Вход по логину, как в почте."]]},
+      {icon:"sparkles",title:"Три правила хорошей просьбы",
+        desc:"Проверьте запрос по трём пунктам — и ответ станет полезнее в разы.",
+        steps:["Скажите, кто вы и для кого: «я педагог отдела физвоспитания, нужно для 7 класса».",
+          "Скажите, что именно сделать: «составь сценарий эстафет на 4 команды», «распиши тайминг по минутам».",
+          "Дайте пример или ограничение: «как в прошлом году, но на улице», «инвентарь — только мячи и скакалки»."]},
+      {icon:"shield",title:"Безопасность: три «нельзя»",
+        desc:"Простые правила, которые защищают вас и учеников.",
+        steps:["Нельзя загружать ФИО, оценки, фото и диагнозы учеников в публичные нейросети — в таблицах нормативов используйте коды.",
+          "Нельзя публиковать работы и фото учеников без согласия родителей.",
+          "Нельзя сдавать результат бота без своей проверки: факты, цифры и упражнения перепроверяете вы."],
+        links:[{label:"Раздел «Безопасность»",url:BACK_URL+"#safety",same:true}]}
+    ]},
+  prompts:{intro:"Здесь собраны промты для тренировочного процесса и соревнований: планы для разноуровневых и сменных групп, сценарии состязаний. В конструкторе можно собрать промт под свою задачу — выберите вид спорта, класс или медгруппу, формат и итоговый вид материала. Готовые промты ниже — развёрнутые техзадания: скопируйте, замените слова в квадратных скобках и отправьте в Qwen.",
+    cards:[
+      {icon:"route",title:"Как работать с готовым промтом: 5 шагов",
+        desc:"Короткая инструкция для тех, кто делает это впервые.",
+        steps:["Откройте карточку ниже и нажмите «Показать промт».",
+          "Нажмите «Скопировать» — текст попадёт в буфер обмена.",
+          "Откройте Qwen и вставьте текст в поле ввода.",
+          "Замените слова в квадратных скобках на свой вид спорта, класс и формат.",
+          "Прочитайте результат и попросите бота исправить конкретные места."]},
+      {icon:"bot",title:"Qwen — планы и сценарии",
+        desc:"Универсальный чат-бот для текстовых задач отдела: планы тренировок, сценарии соревнований, тексты афиш и поздравлений. Понимает русский язык и переделывает ответ по уточнению.",
+        steps:["Вставьте готовый промт с этой страницы или соберите свой в конструкторе выше.",
+          "Замените слова в квадратных скобках на свои данные.",
+          "Уточняйте результат: «добавь щадящие варианты для медгруппы», «сократи вдвое»."],
+        links:[{label:"Открыть Qwen",url:"https://chat.qwen.ai/"}]},
+      {icon:"target",title:"Промт: план тренировки для разноуровневой группы",
+        desc:"Один план — три уровня нагрузки: базовый, продвинутый и спортивная группа занимаются параллельно в одном зале.",
+        prompt:"Ты — опытный тренер-методист по физической культуре и специалист по дифференцированному обучению.\nСоставь план тренировки по теме [ВИД СПОРТА / ФИЗКАЧЕСТВО] для [КЛАСС] класса, где в одной группе занимаются дети трёх уровней: базовый, продвинутый и спортивная группа.\n\nСтруктура плана:\n1) цель занятия и развиваемые физические качества;\n2) разминка на 8–10 минут: общая и специальная части;\n3) основная часть на 25–30 минут: для каждого уровня — свои упражнения, дозировка (подходы × повторы или время), темп и критерий успешного выполнения;\n4) заминка и подведение итогов на 5 минут;\n5) инвентарь и оборудование с количеством на группу;\n6) техника безопасности: страховка, типичные ошибки и как их предупредить;\n7) критерии перевода ученика на следующий уровень.\n\nТребования: нагрузка растёт от уровня к уровню плавно; упражнения выполняются параллельно в одном зале; для подготовительной медгруппы дай щадящую замену каждого упражнения; формулировки понятны учителю, который проведёт занятие без дополнительных вопросов.\nВ конце добавь короткую методическую заметку: как провести входную диагностику уровней за одно занятие и как адаптировать план под другой класс."},
+      {icon:"layers",title:"Промт: сменные группы — станции и ротация",
+        desc:"Станции, ротация и таблица «время — группа — станция»: несколько смен в одном зале без пересечений и простоев.",
+        prompt:"Ты — тренер-методист и организатор тренировочного процесса в школе.\nРазработай занятие для сменных групп: [КОЛИЧЕСТВО] группы по [СОСТАВ / КЛАССЫ] занимаются поочерёдно в одном зале по [ДЛИТЕЛЬНОСТЬ] минут.\n\nСтруктура:\n1) схема станций: 4–6 станций с упражнениями на разные физические качества;\n2) для каждой станции: упражнение, дозировка, инвентарь, критерий выполнения, вариант проще и вариант сложнее;\n3) таблица ротации «время — группа — станция» без пересечений и простоев;\n4) общая разминка и заминка для каждой смены;\n5) распределение инвентаря так, чтобы станции не делили один снаряд;\n6) техника безопасности и точки контроля учителя.\n\nТребования: переходы между станциями не длиннее 30 секунд; нагрузка чередует мышечные группы; станции работают без второго взрослого; для подготовительной медгруппы укажи щадящие замены.\nВ конце добавь чек-лист подготовки зала до занятия и вариант плана на случай, если одна станция недоступна."},
+      {icon:"scale",title:"Промт: сценарий соревнований",
+        desc:"Положение, тайминг, судейские протоколы и награждение — полный пакет для главного судьи школьных состязаний.",
+        prompt:"Ты — организатор школьных спортивных соревнований и главный судья.\nРазработай полный сценарий соревнований по [ВИД СПОРТА] для [КЛАССЫ / ПАРАЛЛЕЛИ] (формат: [ЛИЧНЫЙ / КОМАНДНЫЙ / СМЕШАННЫЙ]).\n\nСтруктура:\n1) положение о соревнованиях: цели, участники, заявки, допуск;\n2) регламент и тайминг дня по минутам: открытие, разминка, туры или забеги, финал, награждение;\n3) судейство: состав коллегии, зоны ответственности, порядок разрешения спорных ситуаций;\n4) шаблоны протоколов: стартовый, судейский, итоговый — с полями для результатов;\n5) система определения победителей и правило при равенстве результатов;\n6) награждение: номинации, грамоты, сценарий церемонии на 10 минут;\n7) техника безопасности и медицинское сопровождение.\n\nТребования: сценарий реалистичен для школьного зала и одного ведущего; в документах, которые уходят во внешние сервисы, участники обозначаются кодами или номерами вместо ФИО; тайминг учитывает перерывы между турами.\nВ конце добавь чек-лист главного судьи за день до старта и запасной сценарий при сокращении времени на 30%."}
+    ]},
+  events:{intro:"Вкладка про спортивные праздники и дни здоровья: сценарии со станциями и таймингом, афиши и изображения для стендов, презентации событий и единый шаблон поздравлений для официального сайта. Тексты и структуру делает Qwen, изображения — Шедеврум, презентации — Gamma.",
+    cards:[
+      {icon:"sparkles",title:"Промт: спортивный праздник и день здоровья",
+        desc:"День здоровья, спартакиада, «Президентские состязания»: легенда, станции, тайминг и план Б на случай дождя.",
+        prompt:"Ты — сценарист школьных спортивных праздников и педагог-организатор.\nРазработай сценарий [ДЕНЬ ЗДОРОВЬЯ / СПАРТАКИАДА / ПРЕЗИДЕНТСКИЕ СОСТЯЗАНИЯ] на тему [ТЕМА] для [КЛАССЫ] (продолжительность: [ВРЕМЯ], место: [СТАДИОН / ЗАЛ]).\n\nСтруктура:\n1) идея и легенда праздника: сюжет, который объединяет все испытания;\n2) маршрутный лист команды: 6–8 станций с названиями, заданиями, реквизитом и баллами;\n3) поминутный тайминг: сбор, открытие, прохождение станций, общая игра или флешмоб, награждение;\n4) роли организаторов: ведущий, станционные судьи, ответственные за инвентарь и безопасность;\n5) тексты ведущего: открытие, переходы между блоками, объявление итогов;\n6) музыкальное и оформительское сопровождение: что включить на каждом блоке;\n7) техника безопасности и план Б: дождь, занятый зал, травма, отставание от графика.\n\nТребования: станции посильны для всех классов-участников; для медгрупп укажи щадящие варианты; балльная система прозрачна и подсчитывается за 5 минут; в сценарии нет конкурсов, унижающих проигравших.\nВ конце добавь чек-лист организатора за неделю, за день и за час до старта."},
+      {icon:"spark",title:"Афиша и стенд к мероприятию · Шедеврум",
+        desc:"Сначала текст и промт для изображения в Qwen, затем картинка в Шедевруме — афиша и стенд готовы к печати.",
+        steps:["Соберите данные: мероприятие, дата, место, для кого.",
+          "Скопируйте промт ниже в Qwen — получите макет афиши и промты для изображений.",
+          "Откройте Шедеврум и вставьте промт для изображения, выберите лучший вариант.",
+          "Добавьте текст афиши поверх изображения в редакторе — генератор не рисует надписи.",
+          "Проверьте читаемость с трёх метров и печатайте в А3."],
+        prompt:"Ты — арт-директор школьных спортивных мероприятий и промт-инженер для генераторов изображений.\nПодготовь комплект для афиши и стенда к [МЕРОПРИЯТИЕ] (дата: [ДАТА], место: [МЕСТО]).\n\nСделай:\n1) текстовый макет афиши А3: крупный заголовок, подзаголовок, 3–5 информационных блоков (что, где, когда, для кого, как участвовать), место для логотипа школы;\n2) три варианта промта для Шедеврума на русском языке: динамичная спортивная композиция в едином стиле, вертикальный формат, свободная зона сверху под заголовок, без текста и надписей внутри изображения;\n3) для каждого промта укажи стиль (например, плоская иллюстрация, коллаж, 3D-графика), палитру из 3–4 цветов и настроение;\n4) короткий слоган мероприятия и два запасных слогана;\n5) текст объявления для стенда на 40–60 слов.\n\nТребования: промты не содержат имён реальных людей и брендов; композиция читается с трёх метров; текст афиши добавляется отдельно при вёрстке, а не генерируется картинкой.\nВ конце добавь инструкцию: как собрать афишу из изображения и текста в редакторе и что проверить перед печатью.",
+        links:[{label:"Шедеврум",url:"https://shedevrum.ai/"}]},
+      {icon:"eye",title:"Презентация события · Gamma",
+        desc:"Сценарий события превращается в презентацию для ведущего и экрана: тезисы по блокам — и черновик готов за минуты.",
+        steps:["Выпишите сценарий в 7–10 пунктов: по тезису на слайд.",
+          "Откройте Gamma и выберите тип «Презентация».",
+          "Вставьте тезисы: «спортивный праздник для школы, динамичный стиль, крупные заголовки».",
+          "Поправьте слайды под свои станции и тайминг.",
+          "Выгрузите в PDF для ведущего или поделитесь ссылкой для показа на экране."],
+        links:[{label:"Gamma",url:"https://gamma.app/"}]},
+      {icon:"heart",title:"Промт: единый шаблон поздравлений для сайта",
+        desc:"Один шаблон на все поводы: переменные, единый стиль и три готовых примера для официального сайта школы.",
+        prompt:"Ты — редактор официального сайта школы и специалист по корпоративным коммуникациям.\nСоздай единый шаблон поздравлений со спортивными достижениями для сайта ЧОУ «Точка будущего».\n\nСтруктура шаблона:\n1) заголовок: повод и эмоция, до 70 знаков;\n2) лид-абзац: что произошло, когда, кто участники (команда или класс без ФИО, если нет согласия родителей);\n3) основной абзац: достижение и его ценность, 2–3 предложения;\n4) цитата-поздравление от отдела физического воспитания и спорта;\n5) финал: пожелание и приглашение к участию в следующих событиях.\n\nПеременные шаблона: [ПОВОД], [КОМУ], [ДОСТИЖЕНИЕ], [ДАТА].\nЗаполни шаблон тремя примерами: День здоровья, победа команды в спартакиаде, День тренера.\n\nТребования: тон официально-тёплый, без канцелярита; объём каждого поздравления 600–900 знаков; единая структура и стиль во всех примерах; персональные данные учеников не используются.\nВ конце добавь правила использования шаблона: кто заполняет переменные, кто проверяет текст перед публикацией и как адаптировать шаблон под новое событие."}
+    ]},
+  monitor:{intro:"Здесь — про цифры и документы: оцифровка нормативов ГТО и школьных тестов, аналитические отчёты по физподготовленности 1–11 классов и протоколы планёрок из расшифровки записи. Таблицы и тексты анализирует DeepSeek. Главное правило: данные учеников обезличиваются — коды вместо ФИО.",
+    cards:[
+      {icon:"bot",title:"DeepSeek — анализ таблиц нормативов",
+        desc:"Чат-бот для работы с таблицами и длинными текстами: структурирует нормативы, считает своды, готовит протоколы из расшифровок.",
+        steps:["Подготовьте обезличенную таблицу: коды вместо ФИО.",
+          "Вставьте таблицу или текст и попросите конкретный результат.",
+          "Проверьте выводы выборочно по исходным данным."],
+        links:[{label:"DeepSeek",url:"https://chat.deepseek.com/"}]},
+      {icon:"chart",title:"Оцифровка нормативов: бумага → таблица",
+        desc:"Протоколы ГТО и школьных тестов (бег, прыжок, наклон) превращаются в единую таблицу для мониторинга 1–11 классов.",
+        steps:["Соберите протоколы сдачи нормативов за срез: класс, тест, результат, дата.",
+          "Обезличьте данные: замените ФИО кодами учеников, ключ храните у себя.",
+          "Перенесите данные в таблицу — вручную или распознаванием с последующей сверкой.",
+          "Вставьте таблицу в DeepSeek: «Приведи к единому формату, найди пропуски и выбросы».",
+          "Сверьте исправления выборочно по бумажным протоколам.",
+          "Сохраните как эталонный шаблон: следующие срезы заполняются по нему."]},
+      {icon:"briefcase",title:"Промт: аналитический отчёт по физподготовленности",
+        desc:"Обезличенная таблица среза превращается в отчёт: динамика, нормативы ГТО, группы риска и приоритеты тренировок.",
+        prompt:"Ты — аналитик данных в школьном спорте и методист по физической культуре.\nНа основе обезличенной таблицы результатов [ДАННЫЕ: класс, код ученика, пол, тест, результат, дата среза] составь аналитический отчёт о физподготовленности обучающихся 1–11 классов.\n\nСтруктура отчёта:\n1) свод по параллелям: средний результат и разброс по каждому тесту (бег, прыжок, наклон и другие из таблицы);\n2) динамика к предыдущему срезу: что выросло, что снизилось, где изменения заметны;\n3) сопоставление с нормативами ГТО и школьными требованиями: доля выполнивших по ступеням;\n4) сильные и проблемные тесты по каждой параллели;\n5) группы риска по кодам учеников: кому нужна поддержка и по каким качествам;\n6) рекомендации к плану тренировок: 3–5 приоритетов на следующую четверть с примерами упражнений.\n\nТребования: выводы только из предоставленных данных, ничего не додумывать; при нехватке данных прямо указать, чего не хватает; все таблицы снабдить заголовками и единицами измерения; персональные данные не восстанавливать и не запрашивать.\nВ конце добавь пять тезисов для планёрки отдела и шаблон таблицы для следующего среза."},
+      {icon:"pen",title:"Планёрка: запись → протокол и задачи",
+        desc:"Аудио- или видеозапись планёрки переводится в текст в DeepSeek, затем промт ниже собирает протокол с решениями и задачами.",
+        steps:["Запишите планёрку на диктофон или видео, предупредив участников.",
+          "Переведите запись в текст в DeepSeek и сохраните расшифровку.",
+          "Вставьте расшифровку в промт ниже — получите протокол и таблицу задач.",
+          "Сверьте протокол с записью: решения, ответственные, сроки.",
+          "Разошлите участникам протокол и короткую рассылку с итогами."],
+        prompt:"Ты — секретарь совещания и аналитик текстовых расшифровок.\nПреврати расшифровку планёрки отдела физического воспитания и спорта [ТЕКСТ РАСШИФРОВКИ] в рабочий протокол.\n\nСтруктура протокола:\n1) дата, участники по ролям (без персональных данных учеников), повестка;\n2) краткое содержание обсуждения по каждой теме: 3–5 предложений;\n3) принятые решения: формулировка, ответственная роль, срок;\n4) таблица задач «задача — ответственный — срок — критерий выполнения»;\n5) открытые вопросы, требующие уточнения;\n6) темы следующей планёрки.\n\nТребования: отделяй решения от мнений и идей; не приписывай участникам того, чего нет в расшифровке; неоднозначные места помечай «требует уточнения»; сроки указывай датой или «до следующего собрания».\nВ конце добавь короткую рассылку для участников на 5–7 строк: главное решение, ближайшие задачи и дата следующей встречи.",
+        links:[{label:"DeepSeek",url:"https://chat.deepseek.com/"}]}
+    ]}
+};
+
+/* ===== Иконки (ICONS): ключи используются в MO.icon и card.icon ===== */
+const ICONS={
+  dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.3a5 5 0 1 1 7.5 6.3Z"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>',
+  sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+  git:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z"/></svg>',
+  turtle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="6"/><path d="M12 7V4M6.5 9.5 4 8M17.5 9.5 20 8M8 18.5 6.6 21M16 18.5 17.4 21"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  grad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.6 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.4"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5M9 13h.01M15 13h.01M9.5 16h5"/></svg>',
+  scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M12 6l6 2-6-2-6 2 6-2z"/><path d="M6 8l-3 6a3.2 3.2 0 0 0 6 0zM18 8l-3 6a3.2 3.2 0 0 0 6 0z"/></svg>',
+  brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>',
+  briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14.2A8.6 8.6 0 0 1 9.8 3.4a8.6 8.6 0 1 0 10.8 10.8z"/></svg>'
+};
+
+/* ===== Состояние и утилиты ===== */
+const state={tab:TABS[0].id,theme:"auto",lb:null,lbReturn:null};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plural=(n,a,b,c)=>{const m=n%100;if(m>=11&&m<=14)return c;switch(n%10){case 1:return a;case 2:case 3:case 4:return b;default:return c;}};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400);}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);toast("Промт скопирован");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.left="-9999px";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("Промт скопирован");}catch(err){toast("Скопируйте текст вручную");}
+    document.body.removeChild(ta);}
+}
+function bindShots(root){
+  $$("img[data-file]",root).forEach(img=>{
+    const frame=img.closest(".shot-frame");
+    img.addEventListener("error",()=>frame&&frame.classList.add("is-missing"));
+    img.addEventListener("load",()=>frame&&frame.classList.add("is-loaded"));
+    if(img.complete&&img.naturalWidth>0)frame&&frame.classList.add("is-loaded");
+  });
+}
+
+/* ===== Рендер ===== */
+function shotsBlock(shots){
+  if(!shots||!shots.length)return "";
+  const list=shots.map(s=>s.file).join("|");
+  return `<div class="shots ${shots.length>1?"shots-2":""}">${shots.map((s,i)=>`
+    <figure class="shot">
+      <button class="shot-frame" type="button" data-list="${esc(list)}" data-idx="${i}" aria-label="Открыть скриншот крупно: ${esc(s.cap||s.file)}">
+        <img data-file="${esc(s.file)}" src="${IMG}${esc(s.file)}" alt="${esc(s.cap||s.file)}" loading="lazy">
+        <span class="shot-ph">${ICONS.cam}<span class="ph-file">${IMG}${esc(s.file)}</span></span>
+        <span class="shot-zoom">${ICONS.zoom}</span>
+      </button>
+      ${s.cap?`<figcaption>${esc(s.cap)}</figcaption>`:""}
+    </figure>`).join("")}</div>`;
+}
+function accBlock(prompt){
+  if(!prompt)return "";
+  return `<div class="p-acc">
+    <button class="p-acc-btn" type="button" aria-expanded="false">Показать промт ${ICONS.down}</button>
+    <div class="p-acc-body"><pre class="p-pre">${esc(prompt)}</pre>
+      <div class="p-actions">
+        <button class="btn" type="button" data-copybtn>${ICONS.copy} Скопировать</button>
+        <a class="btn ghost" href="${QWEN_URL}" target="_blank" rel="noopener">${ICONS.bot} Открыть в Qwen</a>
+      </div></div></div>`;
+}
+function cardBlock(c){
+  const links=(c.links||[]).map(l=>{
+    const attrs=l.same?"":' target="_blank" rel="noopener"';
+    const ico=l.same?ICONS.right:ICONS.ext;
+    return `<a class="m-link" href="${esc(l.url)}"${attrs}>${esc(l.label)} ${ico}</a>`;
+  }).join("");
+  const steps=(c.steps||[]).length?`<ol class="steps">${c.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:"";
+  const gloss=(c.terms||[]).length?`<dl class="gloss">${c.terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`:"";
+  return `<article class="card mcard">
+    <div class="m-head"><span class="mi">${ICONS[c.icon]||ICONS.spark}</span><h3>${esc(c.title)}</h3></div>
+    ${c.desc?`<p class="j">${esc(c.desc)}</p>`:""}
+    ${shotsBlock(c.shots)}
+    ${steps}${gloss}
+    ${links?`<div class="m-links">${links}</div>`:""}
+    ${accBlock(c.prompt)}
+  </article>`;
+}
+function consBlock(){
+  return `<div class="card cons">
+    <div class="cons-title"><span class="ci2">${ICONS.bot}</span>Собрать промт под свою задачу</div>
+    <div class="cons-grid">
+      <div class="field"><label for="c-subject">Предмет</label><select id="c-subject">${CONS.subjects.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label for="c-topic">Тема</label><input id="c-topic" type="text" placeholder="Например: Квадратные уравнения"></div>
+      <div class="field"><label for="c-grade">Класс</label><input id="c-grade" type="text" placeholder="Например: 9"></div>
+      <div class="field"><label for="c-level">Уровень</label><select id="c-level">${CONS.levels.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label for="c-format">Формат задания</label><select id="c-format">${CONS.formats.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label for="c-output">Итоговый формат</label><select id="c-output">${CONS.outputs.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field field-wide"><label>Что обязательно включить</label>
+        <div class="cons-checks" id="cons-checks">${CONS.includes.map((x,i)=>`<label class="chk"><input type="checkbox" value="${esc(x)}"${i===0||i===1||i===4?" checked":""}> ${esc(x)}</label>`).join("")}</div></div>
+    </div>
+    <pre class="cons-out" id="cons-out"></pre>
+    <div class="cons-actions">
+      <button class="btn" type="button" id="cons-copy">${ICONS.copy} Скопировать промт</button>
+      <a class="btn ghost" href="${QWEN_URL}" target="_blank" rel="noopener">${ICONS.bot} Открыть в Qwen</a>
+    </div></div>`;
+}
+function renderApp(){
+  $("#app").innerHTML=`
+  <header class="nav"><div class="nav-in">
+    <a class="back" href="${BACK_URL}">${ICONS.left} Точка ИИ</a>
+    <span class="nav-title">${esc(MO.full||MO.title)}</span>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Переключить тему"></button>
+  </div></header>
+  <section class="hero"><div class="wrap"><div class="hero-grid">
+    <div class="hero-left">
+      <span class="kicker">Страница объединения · Точка ИИ</span>
+      <div class="hero-name">
+        <h1>${esc(MO.title)}</h1>
+        <p class="hero-sub"><span>${esc(MO.sub[0])}</span><span>${esc(MO.sub[1])}</span></p>
+      </div>
+      <div class="hero-chips"><span class="chip">Куратор: ${esc(MO.head)}</span>
+        <span class="chip">${TABS.length} ${plural(TABS.length,"раздел","раздела","разделов")}</span>
+        <span class="chip">${esc(MO.chips||"Промты, алгоритмы, сервисы")}</span></div>
+    </div>
+    <div class="hero-ico" aria-hidden="true">${ICONS[MO.icon]||ICONS.spark}</div>
+  </div></div></section>
+  <div class="tabs-bar"><div class="tabs" role="tablist" aria-label="Разделы страницы">
+    ${TABS.map(t=>`<button class="tab-btn${t.id===state.tab?" on":""}" style="${accVars(t.c)}" type="button" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${t.id===state.tab}" data-tab="${t.id}"><span class="ti">${t.emo}</span>${esc(t.label)}</button>`).join("")}
+  </div></div>
+  <main>${TABS.map(t=>{const c=CONTENT[t.id]||{intro:"",cards:[]};return `
+    <section class="panel${t.id===state.tab?" on":""}" id="panel-${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" style="${accVars(t.c)}">
+      <div class="wrap"><p class="panel-intro">${esc(c.intro)}</p>
+        ${t.id==="prompts"?consBlock():""}
+        <div class="mgrid">${c.cards.map(cardBlock).join("")}</div>
+      </div></section>`;}).join("")}</main>
+  <footer class="footer"><div class="wrap footer-in">
+    <a class="f-link" href="${BACK_URL}">${ICONS.left} Вернуться в «Точку ИИ»</a>
+    <p class="f-copy"><span>© 2026 ${esc(MO.title)}</span><span class="f-sep"> · </span><span>ЧОУ «Точка будущего»</span></p>
+  </div></footer>
+  <div class="lb" id="lb" hidden>
+    <div class="lb-back" data-lb-close></div>
+    <figure class="lb-card">
+      <div class="lb-frame" id="lb-frame"></div>
+      <figcaption class="lb-cap" id="lb-cap"></figcaption>
+      <div class="lb-nav">
+        <button class="icon-btn" id="lb-prev" type="button" aria-label="Предыдущий">${ICONS.left}</button>
+        <span class="lb-count" id="lb-count"></span>
+        <button class="icon-btn" id="lb-next" type="button" aria-label="Следующий">${ICONS.right}</button>
+        <button class="icon-btn" id="lb-close" type="button" aria-label="Закрыть">${ICONS.close}</button>
+      </div>
+    </figure>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+  updateCons();
+  bindShots(document);
+}
+function consFields(){
+  return {subject:$("#c-subject")?.value||CONS.subjects[0],topic:$("#c-topic")?.value.trim()||"",
+    grade:$("#c-grade")?.value.trim()||"",level:$("#c-level")?.value||CONS.levels[0],
+    format:$("#c-format")?.value||CONS.formats[0],output:$("#c-output")?.value||CONS.outputs[0],
+    includes:$$("#cons-checks input:checked").map(i=>i.value)};
+}
+function buildCons(f){
+  const inc=f.includes.length?f.includes.map((x,i)=>`${i+1}. ${x};`).join("\n"):"1. ответы и ключи;";
+  return `Ты — опытный методист по предмету «${f.subject}» и эксперт по разработке учебных материалов.\nРазработай «${f.format}» по теме «${f.topic||"[ТЕМА]"}» для ${f.grade||"[КЛАСС]"} класса, уровень: ${f.level}.\n\nИтоговый формат материала: ${f.output}.\n\nОбязательное содержание:\n${inc}\n\nТребования:\n- формулировки понятны ученику этого возраста, без двусмысленностей;\n- ответы и критерии согласованы с формулировками и проверяемы вторым учителем;\n${OUTPUT_REQ[f.output]||""}- в конце добавь короткую методическую заметку: как использовать материал на уроке и как адаптировать под другой уровень.`;
+}
+function updateCons(){const o=$("#cons-out");if(o)o.textContent=buildCons(consFields());}
+function switchTab(id,updateHash=true){
+  if(!TABS.some(t=>t.id===id))return;
+  state.tab=id;
+  $$(".tab-btn").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));});
+  $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+id));
+  if(updateHash){try{history.replaceState(null,"","#"+id);}catch(e){}}
+  const panel=$("#panel-"+id),nav=$(".nav"),bar=$(".tabs-bar");
+  if(panel&&nav&&bar){
+    panel.style.scrollMarginTop=(nav.offsetHeight+bar.offsetHeight+10)+"px";
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  }
+}
+function openLb(list,idx,origin){
+  state.lb={list,idx};state.lbReturn=origin||null;
+  $("#lb").hidden=false;document.body.classList.add("lb-open");drawLb();
+  $("#lb-close").focus({preventScroll:true});
+}
+function closeLb(){
+  state.lb=null;$("#lb").hidden=true;document.body.classList.remove("lb-open");
+  if(state.lbReturn&&document.contains(state.lbReturn))state.lbReturn.focus({preventScroll:true});
+  state.lbReturn=null;
+}
+function stepLb(d){if(!state.lb)return;const n=state.lb.list.length;state.lb.idx=(state.lb.idx+d+n)%n;drawLb();}
+function drawLb(){
+  const {list,idx}=state.lb;const file=list[idx];
+  const cap=(Object.values(CONTENT).flatMap(c=>c.cards).flatMap(c=>c.shots||[]).find(s=>s.file===file)||{}).cap||file;
+  const frame=$("#lb-frame");
+  frame.innerHTML=`<img src="${IMG}${esc(file)}" alt="${esc(cap)}"><span class="shot-ph" style="display:none">${ICONS.cam}<span class="ph-file">${IMG}${esc(file)}</span></span>`;
+  const img=frame.querySelector("img"),ph=frame.querySelector(".shot-ph");
+  img.addEventListener("error",()=>{img.style.display="none";ph.style.display="flex";});
+  img.addEventListener("load",()=>{img.style.display="block";ph.style.display="none";});
+  $("#lb-cap").textContent=cap;
+  $("#lb-count").textContent=`${idx+1} / ${list.length}`;
+  const multi=list.length>1;
+  $("#lb-prev").style.display=multi?"":"none";
+  $("#lb-next").style.display=multi?"":"none";
+}
+function resolvedTheme(){return state.theme==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):state.theme;}
+function applyTheme(){
+  const dark=resolvedTheme()==="dark";
+  document.documentElement.dataset.theme=resolvedTheme();
+  const b=$("#theme-btn");if(b){b.innerHTML=dark?ICONS.sun:ICONS.moon;
+    b.setAttribute("aria-label",dark?"Светлая тема":"Тёмная тема");}
+}
+function toggleTheme(){state.theme=resolvedTheme()==="dark"?"light":"dark";
+  try{localStorage.setItem("mift_theme_v1",state.theme);}catch(e){}applyTheme();}
+
+/* ===== Обработчики ===== */
+function bindHandlers(){
+  $("#theme-btn").addEventListener("click",toggleTheme);
+  document.addEventListener("click",e=>{
+    const tab=e.target.closest("[data-tab]");
+    if(tab){switchTab(tab.dataset.tab);return;}
+    const shot=e.target.closest(".shot-frame");
+    if(shot){openLb(shot.dataset.list.split("|"),+shot.dataset.idx,shot);return;}
+    if(e.target.closest("[data-lb-close]")||e.target.closest("#lb-close")){closeLb();return;}
+    if(e.target.closest("#lb-prev")){stepLb(-1);return;}
+    if(e.target.closest("#lb-next")){stepLb(1);return;}
+    const acc=e.target.closest(".p-acc-btn");
+    if(acc){const box=acc.closest(".p-acc");const open=box.classList.toggle("open");acc.setAttribute("aria-expanded",String(open));return;}
+    const cp=e.target.closest("[data-copybtn]");
+    if(cp){const pre=cp.closest(".p-acc")?.querySelector(".p-pre");if(pre)copyText(pre.textContent);return;}
+    if(e.target.closest("#cons-copy")){copyText($("#cons-out").textContent);}
+  });
+  document.addEventListener("input",e=>{if(e.target.closest(".cons"))updateCons();});
+  document.addEventListener("change",e=>{if(e.target.closest(".cons"))updateCons();});
+  document.addEventListener("keydown",e=>{
+    if(state.lb){
+      if(e.key==="Escape")closeLb();
+      if(e.key==="ArrowLeft")stepLb(-1);
+      if(e.key==="ArrowRight")stepLb(1);
+      if(e.key==="Tab"){
+        const f=$$("#lb button").filter(b=>b.offsetParent!==null);
+        if(f.length){
+          const first=f[0],last=f[f.length-1];
+          if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+          else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+        }
+      }
+      return;
+    }
+    const tb=e.target.closest(".tab-btn");
+    if(tb&&["ArrowRight","ArrowLeft","Home","End"].includes(e.key)){
+      e.preventDefault();
+      const i=TABS.findIndex(t=>t.id===tb.dataset.tab);
+      let n=i;
+      if(e.key==="ArrowRight")n=(i+1)%TABS.length;
+      if(e.key==="ArrowLeft")n=(i-1+TABS.length)%TABS.length;
+      if(e.key==="Home")n=0;
+      if(e.key==="End")n=TABS.length-1;
+      const next=TABS[n];
+      switchTab(next.id);
+      $("#tab-"+next.id)?.focus({preventScroll:true});
+    }
+  });
+}
+
+/* ===== Инициализация ===== */
+function init(){
+  try{const t=localStorage.getItem("mift_theme_v1");if(t==="light"||t==="dark")state.theme=t;}catch(e){}
+  renderApp();bindHandlers();applyTheme();
+  document.title=(MO.full||MO.title)+" · Точка ИИ";
+  const md=document.querySelector('meta[name="description"]');
+  if(md)md.setAttribute("content",(MO.full||MO.title)+" — страница каталога «Точка ИИ»: "+(MO.chips||"промты, алгоритмы, сервисы")+".");
+  const h=location.hash.replace("#","");
+  if(TABS.some(t=>t.id===h))switchTab(h,false);
+}
+init();
+</script>
+</body>
+</html>
